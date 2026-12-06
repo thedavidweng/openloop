@@ -85,7 +85,7 @@ info = {
     "CFBundleIconFile": "OpenLoop.icns", "LSMinimumSystemVersion": "15.0",
     "NSHighResolutionCapable": True,
     "SUFeedURL": "https://github.com/thedavidweng/OpenLoop/releases/latest/download/appcast.xml",
-    "SUPublicEDKey": "IY9c/LmYf6I0SaOmyUAf3aTq4Y56YyKgTsyo+wFf494=",
+    "SUPublicEDKey": "6skkHwg6Bwka9OLM1OebME3ylu0YgN0jxVcKMyXbRcM=",
     "SURequireSignedFeed": True,
     "SUEnableAutomaticChecks": True,
 }
