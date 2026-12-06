@@ -62,7 +62,8 @@ no account, no upload, and the generated files stay on your Mac.
 
 If Gatekeeper blocks the app, see [docs/release.md](docs/release.md). Upgrading from
 the earlier Tauri version? Back up your library first; the native app imports it once
-and leaves your original audio in place.
+and leaves your original audio in place. OpenLoop 0.2.0 and earlier (Tauri) cannot
+update themselves. Download the DMG once; later versions update from inside the app.
 
 ## Command line
 

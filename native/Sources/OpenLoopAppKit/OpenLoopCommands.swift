@@ -4,8 +4,13 @@ import SwiftUI
 struct OpenLoopCommands: Commands {
   let model: WorkspaceModel
   let playback: PlaybackModel
+  let updater: AppUpdater
 
   var body: some Commands {
+    CommandGroup(after: .appInfo) {
+      Button("Check for OpenLoop Updates…") { updater.checkForUpdates() }
+        .disabled(!updater.canCheckForUpdates)
+    }
     CommandGroup(replacing: .newItem) {
       Button("New Project…") { model.isCreatingProject = true }
         .keyboardShortcut("n")

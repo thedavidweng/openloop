@@ -64,6 +64,18 @@ for bundle in bin_path.glob("*.bundle"):
     shutil.copytree(bundle, resources / bundle.name)
     (macos / bundle.name).symlink_to(Path("../Resources") / bundle.name)
 shutil.copy2(root / "native/Assets/OpenLoop.icns", resources / "OpenLoop.icns")
+frameworks = output / "Contents/Frameworks"; frameworks.mkdir()
+shutil.copytree(bin_path / "Sparkle.framework", frameworks / "Sparkle.framework", symlinks=True)
+# Sparkle's license ships in the artifact bundle, not the framework; distribution policy requires it.
+artifacts = bin_path.parent.parent / "artifacts"
+licenses = sorted(artifacts.glob("sparkle/**/LICENSE*")) if artifacts.is_dir() else []
+if not licenses:
+    parser.error("Sparkle LICENSE not found in the SwiftPM artifact bundle")
+shutil.copy2(licenses[0], resources / "Sparkle-LICENSE")
+# Sparkle's XPC services exist for sandboxed apps only.
+sparkle = frameworks / "Sparkle.framework"
+(sparkle / "XPCServices").unlink()
+shutil.rmtree(sparkle / "Versions/B/XPCServices")
 version = json.loads((root / "package.json").read_text())["version"]
 info = {
     "CFBundleIdentifier": "com.openmusic.openloop",
@@ -72,6 +84,10 @@ info = {
     "CFBundleShortVersionString": version, "CFBundleVersion": version,
     "CFBundleIconFile": "OpenLoop.icns", "LSMinimumSystemVersion": "15.0",
     "NSHighResolutionCapable": True,
+    "SUFeedURL": "https://github.com/thedavidweng/OpenLoop/releases/latest/download/appcast.xml",
+    "SUPublicEDKey": "6skkHwg6Bwka9OLM1OebME3ylu0YgN0jxVcKMyXbRcM=",
+    "SURequireSignedFeed": True,
+    "SUEnableAutomaticChecks": True,
 }
 with (output / "Contents/Info.plist").open("wb") as stream: plistlib.dump(info, stream)
 # Sign nested tools before sealing the completed app's resources.
@@ -82,6 +98,8 @@ if args.notarize:
     signing += ["--keychain", os.environ["APPLE_SIGNING_KEYCHAIN"]]
 for name in ("openloop-cli", "uv", "ffmpeg"):
     subprocess.run([*signing, "--identifier", f"com.openmusic.openloop.{name}", str(macos / name)], check=True)
+for component in (sparkle / "Versions/B/Autoupdate", sparkle / "Versions/B/Updater.app", sparkle):
+    subprocess.run([*signing, str(component)], check=True)
 if args.notarize:
     subprocess.run(["bash", str(Path(__file__).with_name("sign-and-notarize.sh")), str(output)], check=True)
 else:

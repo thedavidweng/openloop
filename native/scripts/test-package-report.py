@@ -22,6 +22,7 @@ class PackageReportTests(unittest.TestCase):
                 "Contents/Resources/Engine.bundle/catalog.json": 40,
                 "Contents/Resources/OpenLoop.icns": 50,
                 "Contents/Info.plist": 60,
+                "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle": 100,
             }
             for name, size in files.items():
                 path = bundle / name
@@ -32,11 +33,11 @@ class PackageReportTests(unittest.TestCase):
             (bundle / "Contents/Resources/AudioEncoder/source-link").symlink_to(
                 "sources/ffmpeg.tar.xz")
             report = breakdown(bundle)
-            self.assertEqual(report["app_bytes"], 450)
+            self.assertEqual(report["app_bytes"], 550)
             self.assertEqual(
                 {key: value["bytes"] for key, value in report["components"].items()},
                 dict(gui=10, cli=20, uv=30, encoder=70, encoder_compliance=170,
-                     resources=40, icons=50, other=60))
+                     resources=40, icons=50, sparkle=100, other=60))
             self.assertAlmostEqual(
                 sum(value["percent"] for value in report["components"].values()), 100, places=2)
 

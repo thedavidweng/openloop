@@ -53,8 +53,10 @@ private struct SettingsEditor<Content: View>: View {
 
 private struct GeneralSettings: View {
   @Environment(WorkspaceModel.self) private var model
+  @Environment(AppUpdater.self) private var updater
   var body: some View {
-    SettingsEditor(footer: nil) { settings in
+    @Bindable var updater = updater
+    return SettingsEditor(footer: nil) { settings in
       Section("New Takes") {
         Picker(
           "Default model",
@@ -86,6 +88,9 @@ private struct GeneralSettings: View {
       Section("Storage") {
         FolderRow(
           title: "Generated audio", url: settings.outputDirectory, placeholder: "OpenLoop library")
+      }
+      Section("Updates") {
+        Toggle("Automatically check for updates", isOn: $updater.automaticallyChecksForUpdates)
       }
     }
   }

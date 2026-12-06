@@ -43,3 +43,5 @@ acceptance, stapled tickets, and Gatekeeper assessment before uploading artifact
 Read [the acceptance results](https://github.com/thedavidweng/OpenLoop/blob/main/docs/testing.md)
 for the measured results and remaining checks. Model rights and generated-content rights remain
 subject to their respective terms; OpenLoop does not provide publication clearance.
+
+OpenLoop 0.2.0 and earlier (Tauri) cannot update themselves. Download the DMG once; later versions update from inside the app.

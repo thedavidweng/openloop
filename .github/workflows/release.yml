@@ -122,6 +122,24 @@ jobs:
       - name: Package and verify signed native app and DMG
         run: python3 native/scripts/package-app.py --uv native/binaries/uv-aarch64-apple-darwin --sign "$APPLE_SIGNING_IDENTITY" --notarize --dmg "$DMG_PATH"
 
+      - name: Package update archive and appcast
+        if: ${{ !inputs.verification_only }}
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          ZIP_PATH="native/dist/OpenLoop_${VERSION}_aarch64.zip"
+          ditto -c -k --keepParent native/dist/OpenLoop.app "$ZIP_PATH"
+          feed_dir="$RUNNER_TEMP/appcast"; mkdir -p "$feed_dir"
+          cp "$ZIP_PATH" "$feed_dir/"
+          cp docs/release-notes/signed-native.md "$feed_dir/OpenLoop_${VERSION}_aarch64.md"
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | native/.build/artifacts/sparkle/Sparkle/bin/generate_appcast \
+            --ed-key-file - \
+            --download-url-prefix "https://github.com/thedavidweng/OpenLoop/releases/download/${RELEASE_TAG}/" \
+            --embed-release-notes -o native/dist/appcast.xml "$feed_dir"
+          echo "ZIP_PATH=$ZIP_PATH" >> "$GITHUB_ENV"
+
       - name: Packaged local audio export contracts
         run: python3 native/scripts/test-audio-exports.py
 
@@ -152,7 +170,7 @@ jobs:
           if [[ "$RELEASE_TAG" == *-* ]]; then
             RELEASE_FLAGS+=(--prerelease)
           fi
-          gh release create "$RELEASE_TAG" "$DMG_PATH" --verify-tag --draft \
+          gh release create "$RELEASE_TAG" "$DMG_PATH" "$ZIP_PATH" native/dist/appcast.xml --verify-tag --draft \
             --title "OpenLoop $RELEASE_TAG" --notes-file docs/release-notes/signed-native.md \
             "${RELEASE_FLAGS[@]}"
 

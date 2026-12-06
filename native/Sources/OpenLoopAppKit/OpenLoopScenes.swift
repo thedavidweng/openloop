@@ -6,11 +6,16 @@ public struct OpenLoopScenes: Scene {
   let model: WorkspaceModel
   let playback: PlaybackModel
   let delegate: OpenLoopAppDelegate
+  let updater: AppUpdater
 
-  public init(model: WorkspaceModel, playback: PlaybackModel, delegate: OpenLoopAppDelegate) {
+  public init(
+    model: WorkspaceModel, playback: PlaybackModel, delegate: OpenLoopAppDelegate,
+    updater: AppUpdater
+  ) {
     self.model = model
     self.playback = playback
     self.delegate = delegate
+    self.updater = updater
   }
 
   public var body: some Scene {
@@ -29,12 +34,13 @@ public struct OpenLoopScenes: Scene {
         }
     }
     .defaultSize(width: 1240, height: 780)
-    .commands { OpenLoopCommands(model: model, playback: playback) }
+    .commands { OpenLoopCommands(model: model, playback: playback, updater: updater) }
 
     SwiftUI.Settings {
       SettingsView()
         .environment(model)
         .environment(playback)
+        .environment(updater)
     }
   }
 }
