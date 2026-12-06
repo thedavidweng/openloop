@@ -17,9 +17,14 @@ class ReleasePackagingTests(unittest.TestCase):
                 corrupt=None, sources=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            swift_bin = root / ".build/arm64-apple-macosx/release"
+            swift_bin.mkdir(parents=True)
             for name in ("OpenLoop", "openloop-cli", "uv", "ffmpeg"):
-                (root / name).write_text("test executable")
-            framework = root / "Sparkle.framework"
+                (swift_bin / name).write_text("test executable")
+            artifact = root / ".build/artifacts/sparkle/Sparkle"
+            artifact.mkdir(parents=True)
+            (artifact / "LICENSE").write_text("test license")
+            framework = swift_bin / "Sparkle.framework"
             versions = framework / "Versions/B"
             (versions / "XPCServices/Downloader.xpc").mkdir(parents=True)
             (versions / "XPCServices/Installer.xpc").mkdir()
@@ -30,7 +35,7 @@ class ReleasePackagingTests(unittest.TestCase):
             (framework / "XPCServices").symlink_to("Versions/Current/XPCServices")
             encoder = root / "encoder"
             encoder.mkdir()
-            (encoder / "ffmpeg").write_bytes((root / "ffmpeg").read_bytes())
+            (encoder / "ffmpeg").write_bytes((swift_bin / "ffmpeg").read_bytes())
             (encoder / "Source").mkdir()
             (encoder / "Source/source.tar.xz").write_bytes(b"source")
             pinned = [{"url": "https://example.com/source.tar.xz",
@@ -52,7 +57,7 @@ class ReleasePackagingTests(unittest.TestCase):
             env = dict(os.environ, APPLE_SIGNING_IDENTITY=identity,
                        APPLE_SIGNING_KEYCHAIN="test.keychain-db", APPLE_TEAM_ID="TESTTEAM",
                        APPLE_API_KEY_PATH=key, APPLE_API_KEY_ID="KEYID", APPLE_API_ISSUER="issuer")
-            argv = ["package-app.py", "--uv", str(root / "uv"), "--output", str(output),
+            argv = ["package-app.py", "--uv", str(swift_bin / "uv"), "--output", str(output),
                     "--dmg", str(dmg), "--sign", identity, "--encoder-directory", str(encoder)]
             if notarize:
                 argv.append("--notarize")
@@ -66,7 +71,7 @@ class ReleasePackagingTests(unittest.TestCase):
             with patch.dict(os.environ, env, clear=True), patch.object(sys, "argv", argv), \
                     patch("runpy.run_path", side_effect=load), \
                     patch("subprocess.run", side_effect=run), \
-                    patch("subprocess.check_output", return_value=str(root)):
+                    patch("subprocess.check_output", return_value=str(swift_bin)):
                 try:
                     runpy.run_path(str(Path(__file__).with_name("package-app.py")), run_name="__main__")
                 except SystemExit as error:

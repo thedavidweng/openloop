@@ -66,6 +66,12 @@ for bundle in bin_path.glob("*.bundle"):
 shutil.copy2(root / "native/Assets/OpenLoop.icns", resources / "OpenLoop.icns")
 frameworks = output / "Contents/Frameworks"; frameworks.mkdir()
 shutil.copytree(bin_path / "Sparkle.framework", frameworks / "Sparkle.framework", symlinks=True)
+# Sparkle's license ships in the artifact bundle, not the framework; distribution policy requires it.
+artifacts = bin_path.parent.parent / "artifacts"
+licenses = sorted(artifacts.glob("sparkle/**/LICENSE*")) if artifacts.is_dir() else []
+if not licenses:
+    parser.error("Sparkle LICENSE not found in the SwiftPM artifact bundle")
+shutil.copy2(licenses[0], resources / "Sparkle-LICENSE")
 # Sparkle's XPC services exist for sandboxed apps only.
 sparkle = frameworks / "Sparkle.framework"
 (sparkle / "XPCServices").unlink()
