@@ -48,12 +48,19 @@ It uploads the DMG as a workflow artifact and creates a **draft** GitHub release
 with [signed native release notes](release-notes/signed-native.md). Tags with a suffix are
 prereleases. Review the notes and hardware acceptance before publishing.
 
-The workflow uses `GITHUB_TOKEN` to create the draft and upload its asset. It
-needs no Tauri updater signing secret. The native app does not implement the
-legacy Tauri updater or produce `latest.json`; existing Tauri installs must
-upgrade manually to the native app. Homebrew's cask and CLI binary link must
-point to the native release asset and `Contents/MacOS/openloop-cli` when that
-release is published. This repository does not update the external tap.
+The workflow uses `GITHUB_TOKEN` to create the draft and upload its assets.
+Besides the DMG it publishes `OpenLoop_<version>_aarch64.zip`, a `ditto` archive
+of the notarized app, and `appcast.xml`, the EdDSA-signed Sparkle feed generated
+with the `SPARKLE_PRIVATE_KEY` Actions secret (ADR 0009). The in-app updater
+reads the feed from `releases/latest/download/appcast.xml`, so a release must be
+**published and non-prerelease** for `releases/latest` — and thus the feed — to
+move; drafts and prereleases are invisible to it.
+
+Existing Tauri installs (≤ v0.2.0) cannot update themselves and must install the
+native DMG once; later versions update from inside the app. Homebrew's cask and
+CLI binary link must point to the native release asset and
+`Contents/MacOS/openloop-cli` when that release is published. This repository
+does not update the external tap.
 
 ## Signing and Gatekeeper
 

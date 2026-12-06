@@ -19,6 +19,15 @@ class ReleasePackagingTests(unittest.TestCase):
             root = Path(directory)
             for name in ("OpenLoop", "openloop-cli", "uv", "ffmpeg"):
                 (root / name).write_text("test executable")
+            framework = root / "Sparkle.framework"
+            versions = framework / "Versions/B"
+            (versions / "XPCServices/Downloader.xpc").mkdir(parents=True)
+            (versions / "XPCServices/Installer.xpc").mkdir()
+            (versions / "Autoupdate").write_text("test executable")
+            (versions / "Updater.app/Contents/MacOS").mkdir(parents=True)
+            (versions / "Updater.app/Contents/MacOS/Updater").write_text("test executable")
+            (framework / "Versions/Current").symlink_to("B")
+            (framework / "XPCServices").symlink_to("Versions/Current/XPCServices")
             encoder = root / "encoder"
             encoder.mkdir()
             (encoder / "ffmpeg").write_bytes((root / "ffmpeg").read_bytes())
@@ -83,6 +92,14 @@ class ReleasePackagingTests(unittest.TestCase):
             self.assertIn("runtime", call)
             self.assertEqual(call[call.index("--keychain") + 1], "test.keychain-db")
 
+    def test_sparkle_is_embedded_without_xpc_and_signed(self):
+        status, calls, exists = self.package()
+        self.assertEqual(status, 0)
+        self.assertTrue(exists)
+        sparkle_calls = [call for call in calls if any("Sparkle.framework" in str(part) for part in call)]
+        self.assertEqual(len(sparkle_calls), 3)
+        for call in sparkle_calls:
+            self.assertIn("--timestamp", call)
     def test_notarization_rejects_adhoc_before_building(self):
         status, calls, exists = self.package(identity="-")
         self.assertNotEqual(status, 0)

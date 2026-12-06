@@ -29,8 +29,8 @@ The application makes outbound connections only in these scenarios:
 | Scenario        | Destination                                               | URL Source                                                 | User Control                                                 |
 | --------------- | --------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
 | Model download  | `huggingface.co` or a configured mirror                   | Settings (`modelDirectory`, HF mirror URL)                 | Configurable via Settings UI                                 |
-| Update check    | `api.github.com/repos/openmusic/openloop/releases/latest` | Manifest (`tauri.conf.json` → `plugins.updater.endpoints`) | Can be disabled; open-source users can build without updater |
-| Update download | GitHub Releases asset URL (derived from check response)   | Runtime (from updater response)                            | Same as update check                                         |
+| Update check    | `github.com/thedavidweng/OpenLoop/releases/latest/download/appcast.xml` | `Info.plist` (`SUFeedURL`, Sparkle) | Can be disabled in Settings › General |
+| Update download | GitHub Releases asset URL (derived from the signed feed)  | Runtime (from the Sparkle feed)                            | Same as update check                                         |
 
 ### What never crosses the boundary
 
@@ -45,15 +45,15 @@ The application makes outbound connections only in these scenarios:
 
 1. **No hardcoded arbitrary domains in application code.**
    - Model download URLs come from settings (defaulting to Hugging Face).
-   - Updater endpoints come from `tauri.conf.json` manifest.
+   - The updater feed URL is pinned in `Info.plist` (`SUFeedURL`).
    - The only local-backend URLs are `http://127.0.0.1:*` / `http://localhost:*`,
      which are loopback-only and covered by the CSP `connect-src` directive.
 
 2. **All outbound URLs must be declared in one of:**
    - `tauri.conf.json` (manifest-level configuration).
    - Settings persisted in the local SQLite database.
-   - The updater runtime response (which is a signed, verified response from a
-     manifest-declared endpoint).
+   - The updater runtime response (the EdDSA-signed Sparkle feed and archive from
+     the `Info.plist`-declared feed endpoint).
 
 3. **Any new outbound connection requires an ADR update.**
    - Adding a new external domain must be documented here and approved through
@@ -68,8 +68,9 @@ The application makes outbound connections only in these scenarios:
   silently loosening CSP at runtime.
 - **Code review:** Any PR introducing `fetch()`, `new WebSocket()`,
   `reqwest`, or similar networking APIs must be reviewed against this ADR.
-- **Updater integrity:** Update payloads are signed; the public key is pinned in
-  `tauri.conf.json`.
+- **Updater integrity:** the feed and update archives are EdDSA-signed; the public
+  key is pinned in `Info.plist` as `SUPublicEDKey`, and the feed itself must be
+  signed (`SURequireSignedFeed`).
 
 ## Consequences
 
@@ -100,8 +101,7 @@ The application makes outbound connections only in these scenarios:
 ## Related
 
 - ADR-0003: Content Security Policy (CSP that enforces connect-src restrictions)
-- `src-tauri/tauri.conf.json` — `app.security.csp` and `app.security.dangerousDisableAssetCspModification`
-- `src-tauri/tauri.conf.json` — `plugins.updater.endpoints`
+- ADR-0009: In-app updates through Sparkle
 - Settings model — model download URL configuration
 
 ## Native architecture (#261)
@@ -115,6 +115,5 @@ Model downloads use the Settings HTTPS base (Hugging Face by default) and may
 follow the model host's storage/CDN redirects. These connections carry no
 creative request data. No telemetry/accounts/cloud inference is added.
 
-Native update delivery is not implemented by this foundation; signing,
-notarization and updater policy must be validated before production release.
-CSP is solely legacy enforcement and is not represented as native protection.
+Native update delivery uses Sparkle against the signed feed described in
+ADR-0009. CSP is solely legacy enforcement and is not represented as native protection.

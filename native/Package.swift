@@ -11,6 +11,9 @@ let package = Package(
     .executable(name: "OpenLoop", targets: ["OpenLoopApp"]),
     .executable(name: "openloop-cli", targets: ["OpenLoopCLI"]),
   ],
+  dependencies: [
+    .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.0")
+  ],
   targets: [
     .systemLibrary(name: "CSQLite"),
     .target(name: "OpenLoopCore", dependencies: ["CSQLite"]),
@@ -18,8 +21,15 @@ let package = Package(
       name: "OpenLoopEngines", dependencies: ["OpenLoopCore"], resources: [.process("Resources")]),
     .target(name: "OpenLoopAudio", dependencies: ["OpenLoopCore"]),
     .target(
-      name: "OpenLoopAppKit", dependencies: ["OpenLoopCore", "OpenLoopEngines", "OpenLoopAudio"]),
-    .executableTarget(name: "OpenLoopApp", dependencies: ["OpenLoopAppKit"]),
+      name: "OpenLoopAppKit",
+      dependencies: [
+        "OpenLoopCore", "OpenLoopEngines", "OpenLoopAudio",
+        .product(name: "Sparkle", package: "Sparkle"),
+      ]),
+    .executableTarget(
+      name: "OpenLoopApp",
+      dependencies: ["OpenLoopAppKit"],
+      linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
     .target(name: "OpenLoopCLIKit", dependencies: ["OpenLoopCore", "OpenLoopEngines"]),
     .executableTarget(name: "OpenLoopCLI", dependencies: ["OpenLoopCLIKit"]),
     .testTarget(
