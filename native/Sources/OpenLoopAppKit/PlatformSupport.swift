@@ -52,7 +52,7 @@ enum Platform {
     let alert = NSAlert()
     alert.messageText = "Export audio"
     alert.informativeText =
-      "Convert locally with Generation Record metadata. FLAC stores integer PCM; floating-point WAV is quantized. Original file preserves all source bytes."
+      "Choose a format. Converted files include the prompt and lyrics as tags. Original file keeps the audio exactly as generated."
     alert.addButton(withTitle: "Continue")
     alert.addButton(withTitle: "Cancel")
     let choices =
@@ -123,7 +123,7 @@ public final class OpenLoopAppDelegate: NSObject, NSApplicationDelegate {
         model.activity == .generating ? "A Take is still generating" : "A download is in progress"
       alert.informativeText =
         model.activity == .generating
-        ? "Quitting cancels the Generation Task. Completed Takes are kept, and you can retry the rest later."
+        ? "Quitting cancels the generation in progress. Completed Takes are kept, and you can retry the rest later."
         : "Quitting stops the download. Downloaded files are kept and resume next time."
       alert.addButton(withTitle: "Quit")
       alert.addButton(withTitle: "Cancel")
