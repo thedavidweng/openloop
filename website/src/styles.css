@@ -14,7 +14,6 @@
   --ok: #4ade80;
   --gutter: 24px;
   --max: 1180px;
-  --stage-glow: rgba(111, 141, 255, 0.2);
   --stage-sink: #101218;
   --mock-shadow: rgba(0, 0, 0, 0.6);
   --mock-edge: rgba(255, 255, 255, 0.1);
@@ -64,7 +63,6 @@
   --signal: #2f5bf0;
   --signal-soft: rgba(47, 91, 240, 0.1);
   --ok: #16a34a;
-  --stage-glow: rgba(47, 91, 240, 0.12);
   --stage-sink: #eceef2;
   --mock-shadow: rgba(48, 62, 90, 0.22);
   --mock-edge: rgba(17, 18, 20, 0.12);
@@ -185,15 +183,6 @@ i[data-icon] svg {
   font-family: var(--mono);
   font-size: 0.92em;
   letter-spacing: 0;
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 560;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 /* Header */
@@ -358,7 +347,7 @@ i[data-icon] svg {
   align-items: center;
   gap: 9px;
   margin-bottom: 28px;
-  padding: 6px 12px 6px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
@@ -381,14 +370,6 @@ i[data-icon] svg {
 
 .hero-badge:hover i[data-icon] {
   transform: translateX(2px);
-}
-
-.hero-badge-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px var(--signal-soft);
 }
 
 .hero h1 {
@@ -445,16 +426,6 @@ i[data-icon] svg {
   isolation: isolate;
   padding: clamp(12px, 2vw, 32px) 0 clamp(28px, 3vw, 48px);
   background: linear-gradient(180deg, var(--bg) 0%, var(--stage-sink) 100%);
-}
-
-.stage::before {
-  position: absolute;
-  z-index: -1;
-  inset: 10% 8% 10%;
-  content: "";
-  pointer-events: none;
-  background: radial-gradient(ellipse 60% 50% at 50% 45%, var(--stage-glow) 0%, transparent 70%);
-  filter: blur(30px);
 }
 
 .stage-frame {
@@ -1321,37 +1292,6 @@ button.mock-tool:hover {
   line-height: 1.32;
 }
 
-/* Foundations */
-
-.foundations {
-  padding-block: clamp(40px, 5vw, 64px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px 40px;
-  border-bottom: 1px solid var(--soft-line);
-}
-
-.foundations-list {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 18px 36px;
-  max-width: 760px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wordmark {
-  color: color-mix(in srgb, var(--text) 62%, transparent);
-  font-size: 19px;
-  font-weight: 640;
-  letter-spacing: -0.04em;
-}
-
 /* Sections */
 
 .section {
@@ -1456,13 +1396,6 @@ button.mock-tool:hover {
       )
       0 0 / 14px 14px,
     var(--panel);
-}
-
-.step {
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0;
 }
 
 .workflow-card h3,
@@ -1644,39 +1577,8 @@ button.mock-tool:hover {
 
 /* Local */
 
-.metrics {
-  margin-top: clamp(44px, 5vw, 64px);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line);
-}
-
-.metric {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 28px 30px 30px 0;
-}
-
-.metric + .metric {
-  padding-left: 30px;
-  border-left: 1px solid var(--line);
-}
-
-.metric strong {
-  font-size: clamp(40px, 4.6vw, 60px);
-  font-weight: 540;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
-}
-
-.metric span {
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .feature-grid {
+  margin-top: clamp(44px, 5vw, 64px);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border-top: 1px solid var(--line);
@@ -2178,27 +2080,8 @@ button.mock-tool:hover {
     line-height: 1.06;
   }
 
-  .metrics,
   .feature-grid {
     grid-template-columns: 1fr;
-  }
-
-  .metric,
-  .metric + .metric {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 16px;
-    padding: 20px 0;
-    border-left: 0;
-  }
-
-  .metric + .metric {
-    border-top: 1px solid var(--line);
-  }
-
-  .metric strong {
-    min-width: 108px;
-    font-size: 38px;
   }
 
   .feature-card,
@@ -2301,20 +2184,6 @@ button.mock-tool:hover {
 
   .stage-caption {
     text-align: left;
-  }
-
-  .foundations {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .foundations-list {
-    justify-content: flex-start;
-    gap: 14px 26px;
-  }
-
-  .wordmark {
-    font-size: 16px;
   }
 
   .workflow-grid {

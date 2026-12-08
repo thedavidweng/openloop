@@ -542,7 +542,7 @@ public final class WorkspaceModel {
       var completed = 0
       for record in records {
         guard let audio = record.artifacts.first(where: { $0.kind == .audio }) else {
-          throw CoreError.invalid("Take \(record.id) has no audio Artifact")
+          throw CoreError.invalid("Take \(record.id) has no audio file")
         }
         let name = audio.url.deletingPathExtension().lastPathComponent
         let destination = directory.appendingPathComponent("\(name)-\(record.id).\(preset.format)")

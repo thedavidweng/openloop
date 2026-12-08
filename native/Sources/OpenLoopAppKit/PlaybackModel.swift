@@ -30,7 +30,7 @@ public final class PlaybackModel {
     _ record: GenerationRecord, side: ComparisonSide = .a, keepPosition: Bool = false
   ) {
     guard let audio = record.artifacts.first(where: { $0.kind == .audio }) else {
-      error = "This Take has no audio Artifact."
+      error = "This Take has no audio file."
       return
     }
     let resume = isPlaying

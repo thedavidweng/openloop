@@ -10,7 +10,7 @@ const ZH: Record<string, string> = {
   "nav.models": "模型",
   "nav.faq": "常见问题",
   "nav.download": "下载",
-  "hero.badge": "v0.2.1 Alpha · 现已成为原生 macOS 应用",
+  "hero.badge": "v0.2.1 Alpha 发布说明",
   "hero.title": "在你的 Mac 上做音乐，而不是在云端。",
   "hero.body":
     "OpenLoop 用在 Apple 芯片上本地运行的开源模型，把一句描述和一段歌词变成完整的曲子。快速打草稿、对比不同 Take，每个文件都留在你手里。无需账号，不用上传，没有额度。",
@@ -19,8 +19,6 @@ const ZH: Record<string, string> = {
   "hero.meta": "免费开源 · macOS 15+ · Apple 芯片",
   "stage.caption":
     "可交互预览。改一改提示词、生成 Take、A/B 对比，或在波形上拖选一段来重绘。这里的声音由浏览器实时合成，用来演示工作流，并非模型输出。",
-  foundations: "构建于开源基石之上",
-  "workflow.eyebrow": "01 · 工作流",
   "workflow.title": "从一句话，到一首留得住的歌。",
   "workflow.body":
     "每个想法都放在一个 Project 里。每次生成都是一个 Take，可以播放、对比、复现和打磨。它是一本速写本，而不是老虎机。",
@@ -32,21 +30,15 @@ const ZH: Record<string, string> = {
   "workflow.c3.body": "每个 Take 都记录了种子和参数。可以原样复现，也可以分支出相近的变体。",
   "workflow.c4.title": "局部重绘",
   "workflow.c4.body": "在波形上拖选一段，只重新生成这一部分。循环试听，直到满意为止。",
-  "local.eyebrow": "02 · 隐私优先",
   "local.title": "你的录音室，从不离开你的 Mac。",
   "local.body":
     "模型只需下载一次，之后每次生成都在 Apple 芯片上完成。提示词、歌词和音频都保存在你自己的曲库里，在访达里就能打开。",
-  "local.m1": "条提示词被发送到服务器",
-  "local.m2": "没有订阅，也没有额度",
-  "local.m3.value": "10 分钟",
-  "local.m3": "每个 Take 的最长时长",
   "local.c1.title": "端侧推理",
   "local.c1.body": "内置运行时通过 MLX 和 Metal 运行 ACE-Step。安装时不需要 Python，也不需要终端。",
   "local.c2.title": "属于你的曲库",
   "local.c2.body": "Project、可搜索的历史记录和收藏。音频、时间轴歌词和元数据都能导出为普通文件。",
   "local.c3.title": "开源",
   "local.c3.body": "应用采用 AGPL-3.0 许可。可以阅读代码、自行构建，按需修改。",
-  "cli.eyebrow": "03 · 给脚本和智能体",
   "cli.title": "同一个录音室，无界面运行。",
   "cli.body":
     "应用内附带一个独立的命令行工具，与图形界面共享同一个曲库。脚本生成的 Take 会立刻出现在历史记录里，反之亦然。",
@@ -54,7 +46,6 @@ const ZH: Record<string, string> = {
   "cli.l2": "首次使用时自动安装运行时和模型",
   "cli.l3": "Ctrl-C 干净取消，已完成的 Take 会保留",
   "cli.link": "阅读命令行指南",
-  "models.eyebrow": "04 · 模型",
   "models.title": "一个应用，引擎随心换。",
   "models.body":
     "第一方目录列出每个引擎和模型包的体积、内存需求与许可。安装适合你 Mac 的那一个，切换时无需改配置文件。",
@@ -68,7 +59,6 @@ const ZH: Record<string, string> = {
   "models.unverified": "尚未核实",
   "models.note":
     "需要 Apple 芯片和 macOS 15 或更高版本。建议 24 GB 统一内存。内存更小的 Mac 可以运行 Lite，但可能会大量使用交换空间。",
-  "faq.eyebrow": "05 · 常见问题",
   "faq.title": "好问题。",
   "faq.body": "还有疑问？到 GitHub 提一个 issue。路线图和已知限制都是公开的。",
   "faq.q1": "OpenLoop 真的免费吗？",
