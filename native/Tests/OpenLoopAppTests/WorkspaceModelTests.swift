@@ -504,3 +504,13 @@ func exportUIModelConvertsSingleAndSelectedTakesWithMetadata(preset: AudioExport
   #expect(try Data(contentsOf: audio.url) == source)
   #expect(model.history.count == 2)
 }
+
+@Test func errorAlertShowsPlainWordsForInternalCoreErrors() {
+  #expect(
+    userFacingErrorMessage("Engine returned missing or non-owned artifacts")
+      == "The model finished without producing any audio. Try generating again.")
+  #expect(
+    userFacingErrorMessage("Unknown generation: 0123")
+      == "OpenLoop couldn't find that item in your library. It may have been deleted.")
+  #expect(userFacingErrorMessage("Out of memory") == "Out of memory")
+}

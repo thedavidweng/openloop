@@ -1,6 +1,7 @@
 import AppKit
 import OpenLoopCore
 import SwiftUI
+import os
 
 public struct OpenLoopScenes: Scene {
   let model: WorkspaceModel
@@ -90,8 +91,7 @@ struct RootView: View {
         }
       }
     } message: {
-      Text(
-        "This deletes the records and their local audio and Artifact files. This cannot be undone.")
+      Text("This deletes the Takes and their files. This can't be undone.")
     }
     .errorAlert()
     .overlay(alignment: .bottom) { NoticeBanner() }
@@ -269,6 +269,36 @@ struct NoticeBanner: View {
   }
 }
 
+private let errorLog = Logger(subsystem: "com.openmusic.openloop", category: "error")
+
+// Core errors are worded for the CLI and logs. A few name internal objects
+// (Artifacts, leases, payloads); show those in plain words and keep the rest as is.
+func userFacingErrorMessage(_ message: String) -> String {
+  switch message {
+  case "Engine returned missing or non-owned artifacts":
+    return "The model finished without producing any audio. Try generating again."
+  case "Missing native payload":
+    return "OpenLoop couldn't read part of its library."
+  case "Cannot open Generation Task lease":
+    return "OpenLoop couldn't access its library folder to start generating."
+  case "Another OpenLoop process is executing a Generation Task",
+    "Another process is using the local Engine":
+    return
+      "Another copy of OpenLoop or the openloop command-line tool is generating. Wait for it to finish, then try again."
+  case "A Generation Task is using one of these Takes":
+    return "A generation in progress is using one of these Takes. Delete them after it finishes."
+  case "Export must not replace a Generation Record's Artifact":
+    return "Choose a different location. Exporting there would overwrite a Take's original audio."
+  default:
+    break
+  }
+  for kind in ["generation", "take", "project", "profile", "task"]
+  where message.hasPrefix("Unknown \(kind): ") {
+    return "OpenLoop couldn't find that item in your library. It may have been deleted."
+  }
+  return message
+}
+
 // Shows Core/playback errors in whichever OpenLoop window is key.
 private struct ErrorAlert: ViewModifier {
   @Environment(WorkspaceModel.self) private var model
@@ -276,7 +306,11 @@ private struct ErrorAlert: ViewModifier {
   @Environment(\.controlActiveState) private var activeState
   func body(content: Content) -> some View {
     let message = model.error ?? playback.error
-    content.alert(
+    content.onChange(of: message) { _, raw in
+      // Keep the original wording for debugging; the alert may show a plainer version.
+      if let raw { errorLog.error("\(raw)") }
+    }
+    .alert(
       "Something went wrong",
       isPresented: Binding(
         get: { message != nil && activeState == .key },
@@ -289,7 +323,7 @@ private struct ErrorAlert: ViewModifier {
     ) {
       Button("OK", role: .cancel) {}
     } message: {
-      Text(message ?? "")
+      Text(message.map(userFacingErrorMessage) ?? "")
     }
   }
 }
