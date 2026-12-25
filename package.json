@@ -19,7 +19,7 @@
     "changelog:preview": "git cliff --latest"
   },
   "devDependencies": {
-    "oxfmt": "^0.82.0"
+    "oxfmt": "^0.83.0"
   },
   "engines": {
     "node": ">=24"
