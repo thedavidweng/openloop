@@ -1,9 +1,9 @@
 [tools]
 node = "lts"
 pnpm = "12.15.0"
-hk = "2.11.0"
-"aqua:jdx/jactionlint" = "2.6.0"
-zizmor = "1.31.1"
+hk = "2.17.0"
+"github:jdx/arbitre" = "3.1.0"
+zizmor = "1.33.1"
 
 [hooks]
 postinstall = "hk install --mise"
@@ -26,7 +26,7 @@ run = "pnpm release:check"
 
 [tasks.lint-workflows]
 run = """
-jactionlint --profile default .github/workflows/*.yml
+arbitre --profile default .github/workflows/*.yml
 zizmor --no-online-audits .github/workflows
 """
 
