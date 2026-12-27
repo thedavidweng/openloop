@@ -1836,14 +1836,6 @@ button.mock-tool:hover {
   background: var(--faint);
 }
 
-.status-ok {
-  color: var(--text);
-}
-
-.status-ok::before {
-  background: var(--ok);
-}
-
 .model-note {
   max-width: 640px;
   margin: 22px 0 0;

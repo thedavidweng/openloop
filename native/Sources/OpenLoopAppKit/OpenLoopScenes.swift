@@ -141,9 +141,7 @@ private struct WorkspaceDetailView: View {
     case .project(let id):
       ProjectWorkspaceView(projectID: id).id(id)
     case nil:
-      ContentUnavailableView(
-        "Choose a Project", systemImage: "music.note.list",
-        description: Text("Select a Project or History in the sidebar."))
+      ContentUnavailableView("Choose a Project", systemImage: "music.note.list")
     }
   }
 

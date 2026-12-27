@@ -321,8 +321,8 @@ struct ReadinessRow: View {
     let readiness = model.readiness(for: configuration)
     switch readiness {
     case .ready:
-      Label("Installed and ready", systemImage: "checkmark.circle.fill")
-        .foregroundStyle(.secondary)
+      // The normal state needs no row; the model menu marks packs that aren't installed.
+      EmptyView()
     case .installing:
       VStack(alignment: .leading) {
         Text(model.statusMessage ?? "Installing…").font(.callout)
@@ -366,14 +366,19 @@ struct GenerateBar: View {
       .accessibilityElement(children: .contain)
     } else {
       VStack(spacing: 6) {
-        if model.runningElsewhere {
-          Text("Another OpenLoop window or the CLI is generating. Wait for it to finish.")
-            .font(.caption).foregroundStyle(.secondary)
-        } else if model.draft?.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-          ?? true
-        {
-          Text("Write a prompt to generate.").font(.caption).foregroundStyle(.secondary)
+        // The hint line keeps its height when empty, so the button doesn't jump while typing.
+        Group {
+          if model.runningElsewhere {
+            Text("Another OpenLoop window or the CLI is generating. Wait for it to finish.")
+          } else if model.draft?.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ?? true
+          {
+            Text("Write a prompt to generate.")
+          } else {
+            Text(verbatim: " ").accessibilityHidden(true)
+          }
         }
+        .font(.caption).foregroundStyle(.secondary)
         Button {
           Task { await model.generate() }
         } label: {
