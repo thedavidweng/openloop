@@ -32,6 +32,7 @@ zizmor --no-online-audits .github/workflows
 
 [tasks.conventions]
 run = '''
+[ "$(wc -c < AGENTS.md)" -le 1000 ] || { echo "AGENTS.md exceeds 1000 bytes: move or trim content, do not raise the limit"; exit 1; }
 for f in CLAUDE.md GEMINI.md .cursorrules .windsurfrules .clinerules CONTEXT.md .mise.toml; do
   if [ -e "$f" ]; then echo "forbidden/legacy file: $f"; exit 1; fi
 done
