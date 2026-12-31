@@ -9,9 +9,7 @@ struct TakeInspector: View {
     if let item = model.item(takeID: model.selectedTakeID) {
       RecordDetails(item: item)
     } else {
-      ContentUnavailableView(
-        "No Take Selected", systemImage: "waveform",
-        description: Text("Select a Take to see its settings, files, and iteration options."))
+      ContentUnavailableView("No Take Selected", systemImage: "waveform")
     }
   }
 }
