@@ -154,6 +154,8 @@ headless CLI/SIGINT smoke passed without any Rust or frontend build.
 
 CodeQL uses the committed advanced workflow for native Swift, repository
 JavaScript and GitHub Actions; the previous default Rust configuration is retired.
+It runs once a week and on demand, not on pull requests: the Swift build takes about
+15 minutes.
 
 Native CI runs the macOS contracts and packaged smoke on pull requests. Main
 pushes run the tooling and workflow checks without repeating the macOS job.
