@@ -286,7 +286,7 @@ func userFacingErrorMessage(_ message: String) -> String {
     return
       "Another copy of OpenLoop or the openloop command-line tool is generating. Wait for it to finish, then try again."
   case "A Generation Task is using one of these Takes":
-    return "A generation in progress is using one of these Takes. Delete them after it finishes."
+    return "A generation in progress is using one of these Takes. Wait for the generation to finish, then try again."
   case "Export must not replace a Generation Record's Artifact":
     return "Choose a different location. Exporting there would overwrite a Take's original audio."
   default:

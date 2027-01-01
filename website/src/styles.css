@@ -1301,7 +1301,7 @@ button.mock-tool:hover {
 
 .section-heading {
   display: grid;
-  grid-template-columns: 0.72fr 1.1fr 1fr;
+  grid-template-columns: 1.1fr 1fr;
   gap: 42px;
   align-items: start;
 }
